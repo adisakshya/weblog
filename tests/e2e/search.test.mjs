@@ -121,4 +121,108 @@ describe("search", () => {
     await page.locator("h1").first().waitFor();
     await ctx.close();
   });
+
+  describe("filter buttons", () => {
+    const tabs = (page) => page.getByRole("group", { name: "Filter results by type" });
+    it("show a count per type and filter the results when clicked", async () => {
+      const { ctx, page } = await openPage(env, "/weblog/");
+      await page.keyboard.press("/");
+      await typed(page, "kong");
+      const group = tabs(page);
+      const all = group.getByRole("button", { name: /^All \d+$/ });
+      assert.equal(await all.getAttribute("aria-pressed"), "true");
+      const total = await results(page).count();
+      assert.ok(total >= 3, "kong matches several types");
+      const articles = group.getByRole("button", { name: /^Articles \d+$/ });
+      await articles.click();
+      assert.equal(await articles.getAttribute("aria-pressed"), "true");
+      const labels = await results(page).evaluateAll((els) =>
+        els.map((e) => e.querySelector("span.text-xs")?.textContent?.trim()),
+      );
+      assert.ok(labels.length > 0 && labels.every((l) => l === "Article"), labels.join());
+      assert.ok(labels.length < total, "the tab narrows the list");
+      // the live status follows the selected tab
+      assert.match(
+        await page
+          .getByRole("dialog")
+          .getByText(/^\d+ results?$/)
+          .innerText(),
+        new RegExp(`^${labels.length} result`),
+      );
+      await all.click();
+      assert.equal(await results(page).count(), total);
+      await ctx.close();
+    });
+
+    it("dim a type that has no results", async () => {
+      const { ctx, page } = await openPage(env, "/weblog/");
+      await page.keyboard.press("/");
+      await typed(page, "travis");
+      assert.equal(
+        await tabs(page)
+          .getByRole("button", { name: /^Books 0$/ })
+          .isDisabled(),
+        true,
+      );
+      await ctx.close();
+    });
+
+    it("go back to All when the selected type has no results for a new query", async () => {
+      const { ctx, page } = await openPage(env, "/weblog/");
+      await page.keyboard.press("/");
+      await typed(page, "kong");
+      await tabs(page)
+        .getByRole("button", { name: /^Topics \d+$/ })
+        .click();
+      await page.locator('input[role="combobox"]').fill("kafka");
+      await page
+        .getByRole("dialog")
+        .getByText(/^\d+ results?$/)
+        .waitFor();
+      assert.equal(
+        await tabs(page)
+          .getByRole("button", { name: /^All \d+$/ })
+          .getAttribute("aria-pressed"),
+        "true",
+      );
+      await ctx.close();
+    });
+  });
+
+  it("finds a subject and opens it in the Subjects view, expanded", async () => {
+    const { ctx, page, problems } = await openPage(env, "/weblog/");
+    await page.keyboard.press("/");
+    await typed(page, "developer tools");
+    await page
+      .getByRole("group", { name: "Filter results by type" })
+      .getByRole("button", { name: /^Subjects \d+$/ })
+      .click();
+    await page.keyboard.press("Enter");
+    await page.waitForURL(/\/weblog\/\?view=subjects&subject=developer-tools$/);
+    const open = await page.locator("#subject-developer-tools details").evaluate((d) => d.open);
+    assert.equal(open, true, "the subject is expanded");
+    assert.equal(
+      await page.locator("#subject-systems details").evaluate((d) => d.open),
+      false,
+      "other subjects stay closed",
+    );
+    assert.deepEqual(problems(), []);
+    await ctx.close();
+  });
+
+  it("finds a book and opens its link in a new tab", async () => {
+    const { ctx, page } = await openPage(env, "/weblog/");
+    await page.keyboard.press("/");
+    await typed(page, "Kafka");
+    // the link goes to another site: answer it locally so the test needs no network
+    await ctx.route(/^https:\/\/openlibrary\.org\//, (r) =>
+      r.fulfill({ contentType: "text/html", body: "<title>stub</title>" }),
+    );
+    const popup = ctx.waitForEvent("page");
+    await results(page).filter({ hasText: /Book/ }).first().click();
+    const tab = await popup;
+    assert.match(tab.url(), /^https:\/\/openlibrary\.org\//);
+    assert.match(await page.url(), /\/weblog\/$/, "this page stays where it was");
+    await ctx.close();
+  });
 });

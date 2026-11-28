@@ -1390,7 +1390,16 @@ html {
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
+button.j-chip {
+  cursor: pointer;
+  border: 0;
+  font-family: inherit;
+}
+button.j-chip:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
 .j-chip[aria-pressed="true"] {
   background: var(--j-accent);
-  color: var(--j-accent-fg);
+  color: var(--j-accent-fg) !important;
 }

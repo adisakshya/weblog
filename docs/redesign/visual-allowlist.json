@@ -41,6 +41,50 @@
     "home-posts--mobile.png": {
       "maxBadBlocks": 0.09,
       "reason": "Body-region comparison (#74/#76): the reference body starts at a fractional offset (97.78px below the old header), ours at a whole pixel (125px), so the long, text-heavy home page rasterises its rows one pixel apart (the view-toggle chips sit 1px lower, the images do not move). Measured 5.58% of blocks; limit 9%. tests/visual-structural.test.mjs proves blank, erased, inverted and shifted versions of this shot are still rejected under it."
+    },
+    "theme-batman--mobile.png": {
+      "reason": "Featured chip (#96): the theme shots render 'Introduction to API Gateway', which is the post named in `_data/featured.json`, so a small 'Featured' chip now sits at the right end of its series kicker. Layout is unchanged (the chip has negative vertical margin; heights and every other block match); measured 0.818% bad blocks, limit ~1.8x. Remove this allowance if the post is no longer featured.",
+      "maxBadBlocks": 0.015
+    },
+    "theme-dark-modern--mobile.png": {
+      "reason": "Featured chip (#96): the theme shots render 'Introduction to API Gateway', which is the post named in `_data/featured.json`, so a small 'Featured' chip now sits at the right end of its series kicker. Layout is unchanged (the chip has negative vertical margin; heights and every other block match); measured 0.800% bad blocks, limit ~1.8x. Remove this allowance if the post is no longer featured.",
+      "maxBadBlocks": 0.015
+    },
+    "theme-ironman--mobile.png": {
+      "reason": "Featured chip (#96): the theme shots render 'Introduction to API Gateway', which is the post named in `_data/featured.json`, so a small 'Featured' chip now sits at the right end of its series kicker. Layout is unchanged (the chip has negative vertical margin; heights and every other block match); measured 0.818% bad blocks, limit ~1.8x. Remove this allowance if the post is no longer featured.",
+      "maxBadBlocks": 0.015
+    },
+    "theme-original--mobile.png": {
+      "reason": "Featured chip (#96): the theme shots render 'Introduction to API Gateway', which is the post named in `_data/featured.json`, so a small 'Featured' chip now sits at the right end of its series kicker. Layout is unchanged (the chip has negative vertical margin; heights and every other block match); measured 0.711% bad blocks, limit ~1.8x. Remove this allowance if the post is no longer featured.",
+      "maxBadBlocks": 0.015
+    },
+    "theme-paper--mobile.png": {
+      "reason": "Featured chip (#96): the theme shots render 'Introduction to API Gateway', which is the post named in `_data/featured.json`, so a small 'Featured' chip now sits at the right end of its series kicker. Layout is unchanged (the chip has negative vertical margin; heights and every other block match); measured 0.711% bad blocks, limit ~1.8x. Remove this allowance if the post is no longer featured.",
+      "maxBadBlocks": 0.015
+    },
+    "theme-solarized-dark--mobile.png": {
+      "reason": "Featured chip (#96): the theme shots render 'Introduction to API Gateway', which is the post named in `_data/featured.json`, so a small 'Featured' chip now sits at the right end of its series kicker. Layout is unchanged (the chip has negative vertical margin; heights and every other block match); measured 0.800% bad blocks, limit ~1.8x. Remove this allowance if the post is no longer featured.",
+      "maxBadBlocks": 0.015
+    },
+    "theme-solarized-light--mobile.png": {
+      "reason": "Featured chip (#96): the theme shots render 'Introduction to API Gateway', which is the post named in `_data/featured.json`, so a small 'Featured' chip now sits at the right end of its series kicker. Layout is unchanged (the chip has negative vertical margin; heights and every other block match); measured 0.711% bad blocks, limit ~1.8x. Remove this allowance if the post is no longer featured.",
+      "maxBadBlocks": 0.015
+    },
+    "theme-space--mobile.png": {
+      "reason": "Featured chip (#96): the theme shots render 'Introduction to API Gateway', which is the post named in `_data/featured.json`, so a small 'Featured' chip now sits at the right end of its series kicker. Layout is unchanged (the chip has negative vertical margin; heights and every other block match); measured 0.818% bad blocks, limit ~1.8x. Remove this allowance if the post is no longer featured.",
+      "maxBadBlocks": 0.015
+    },
+    "theme-spiderman--mobile.png": {
+      "reason": "Featured chip (#96): the theme shots render 'Introduction to API Gateway', which is the post named in `_data/featured.json`, so a small 'Featured' chip now sits at the right end of its series kicker. Layout is unchanged (the chip has negative vertical margin; heights and every other block match); measured 0.818% bad blocks, limit ~1.8x. Remove this allowance if the post is no longer featured.",
+      "maxBadBlocks": 0.015
+    },
+    "theme-superman--mobile.png": {
+      "reason": "Featured chip (#96): the theme shots render 'Introduction to API Gateway', which is the post named in `_data/featured.json`, so a small 'Featured' chip now sits at the right end of its series kicker. Layout is unchanged (the chip has negative vertical margin; heights and every other block match); measured 0.818% bad blocks, limit ~1.8x. Remove this allowance if the post is no longer featured.",
+      "maxBadBlocks": 0.015
+    },
+    "theme-system--mobile.png": {
+      "reason": "Featured chip (#96): the theme shots render 'Introduction to API Gateway', which is the post named in `_data/featured.json`, so a small 'Featured' chip now sits at the right end of its series kicker. Layout is unchanged (the chip has negative vertical margin; heights and every other block match); measured 0.711% bad blocks, limit ~1.8x. Remove this allowance if the post is no longer featured.",
+      "maxBadBlocks": 0.015
     }
   },
   "contentDependent": {

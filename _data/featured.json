@@ -1,0 +1,4 @@
+{
+  "comment": "The one post shown as Featured on the home page (#96), by its slug: the file name without the date and .md. Use null for none. The three original posts are protected byte-for-byte, so the pick lives here rather than in front matter.",
+  "post": "introduction-to-api-gateway"
+}

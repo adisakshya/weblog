@@ -606,6 +606,14 @@ html {
   text-decoration: none;
   display: inline-block;
 }
+.j-chip.j-featured {
+  background: var(--j-lime);
+  color: var(--j-lime-fg) !important;
+  font-weight: 600;
+}
+.j-chip.j-featured:hover {
+  outline: none;
+}
 .j-chip:hover {
   outline: 1px solid var(--j-accent);
 }

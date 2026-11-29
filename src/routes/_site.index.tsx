@@ -2,10 +2,19 @@ import { useEffect } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { shareImageMeta } from "@/content/site";
 import { useHydrated } from "@/lib/use-hydrated";
-import { posts, series, groupings, subjects, formatShortDate, type Post } from "@/content/content";
+import {
+  posts,
+  series,
+  groupings,
+  subjects,
+  formatShortDate,
+  homeLayout,
+  featuredPost,
+  type Post,
+} from "@/content/content";
 import { postParams } from "@/content/links";
 import { Cover } from "@/components/journal/Cover";
-import { PostMeta } from "@/components/journal/PostMeta";
+import { PostMeta, FeaturedChip } from "@/components/journal/PostMeta";
 import { CuratedSections } from "@/components/journal/CuratedSections";
 
 type Search = { view?: "stories" | "subjects" | "index"; subject?: string };
@@ -72,8 +81,9 @@ function Home() {
     if (view === "subjects" && subject)
       document.getElementById(`subject-${subject}`)?.scrollIntoView({ block: "start" });
   }, [view, subject]);
-  const lead = posts[0];
-  const rest = posts.slice(1);
+  // Latest stays the large lead; an owner-picked Featured post (#96) becomes the first small card, never shown twice
+  const { lead, featured, rest } = homeLayout(posts, featuredPost);
+  const cards = featured ? [featured, ...rest] : rest;
   const gw = series.find((s) => s.posts.length > 0);
   if (!lead || !gw) return null;
   return (
@@ -145,7 +155,7 @@ function Home() {
               </PostLink>
             </article>
             <div className="flex flex-col gap-8">
-              {rest.map((p) => (
+              {cards.map((p) => (
                 <article
                   key={p.url}
                   className="group grid grid-cols-[8rem_1fr] gap-4 sm:grid-cols-[11rem_1fr]"
@@ -154,6 +164,11 @@ function Home() {
                     <Cover slug={p.slug} title={p.title} teaser={p.teaser} />
                   </PostLink>
                   <div>
+                    {p === featured && (
+                      <p className="mb-1.5">
+                        <FeaturedChip />
+                      </p>
+                    )}
                     <h3 className="text-xl font-bold leading-snug">
                       <PostLink post={p} className="plain hover:underline">
                         {p.title}
@@ -161,7 +176,7 @@ function Home() {
                     </h3>
                     <p className="mt-1.5 text-sm j-muted line-clamp-3">{p.excerpt}</p>
                     <div className="mt-2">
-                      <PostMeta post={p} tags={false} />
+                      <PostMeta post={p} tags={false} featured={false} />
                     </div>
                   </div>
                 </article>

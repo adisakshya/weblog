@@ -77,8 +77,8 @@ Brief: "Weblog development launch for Claude Code" (19 Nov 2026). Owner: adisaks
 
 ## Current state (updated 2026-11-29)
 - Stage: CLOSED. The WAITING_FOR_QUOTA stage below no longer applies: #73 merged on 2026-11-19 and the site is live at https://adisakshya.github.io/weblog/.
-- The integration-branch model ended with the release. Post-launch PRs go straight to `master` from short-lived branches (`followup/*`, `fix/*`, `claude/*`): #77, #81, #88, #90, #91, #93, #95, #98, #100 merged 2026-11-20 to 2026-11-29.
-- Open follow-ups: PR #89 (Node/Bun dev container, #50; based on an old `master`), issue #96 (Featured post), issue #65 (Clarity analytics, deferred).
+- The integration-branch model ended with the release. Post-launch PRs go straight to `master` from short-lived branches (`followup/*`, `fix/*`, `claude/*`): #77, #81, #88, #90, #91, #93, #95, #98, #100, #102 merged 2026-11-20 to 2026-11-29 (#102 closed issue #96, Featured post).
+- Open follow-ups: PR #89 (Node/Bun dev container, #50; based on an old `master`), issue #65 (Clarity analytics, deferred).
 - Watchdog `trig_01NLtBbTpigr3a5njPbb4vfT` is no longer found (2026-11-29), so it is treated as removed. Not verified here: whether the 11 hosts added to the Default environment allowlist were removed.
 - Leftover remote branches from the run (`redesign/*`, `reference/lovable-df8c3dd`, `recovery/54-legacy-inventory`) are merged or superseded history. Keep `legacy/jekyll-e812fd4` (rollback ref) and `reference/lovable-df8c3dd` (raw approved export); the rest can be deleted at the owner's discretion.
 

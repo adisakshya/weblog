@@ -21,4 +21,4 @@ Preserved reference: branch **`legacy/jekyll-e812fd4`** (commit `e812fd40751c11b
 3. **Back to the legacy Jekyll site** (only if the React site must be abandoned): revert the redesign merge on `master` (or restore `legacy/jekyll-e812fd4` in a new branch/PR), then set *Settings → Pages → Source* back to **Deploy from a branch → master / (root)**. The legacy site is built by GitHub Pages' Jekyll from the restored files. Note the Jekyll site needs Ruby ≤ 3.1 locally (issue #48), which does not affect Pages' own builder.
 
 ## Resume / continue (run ledger)
-`WEBLOG_RUN_LEDGER.md` (on `redesign/weblog-static`) records scope, decisions, review rounds, last state and next action. A second writer must read it first and must not push to a branch that has an open PR from another session.
+`WEBLOG_RUN_LEDGER.md` is the closed record of the redesign run (scope, decisions, review rounds); it is history and is no longer updated per change. Do not push to a branch that has an open PR from another session.

@@ -1,6 +1,8 @@
 # Weblog redesign — run ledger
 
-Durable checkpoint for the Claude Code run. Read this first when resuming. Single writer: the Claude Code session recorded below.
+**Status: CLOSED.** The redesign shipped with PR #73 (merged 2026-11-19 02:20 UTC) and tracking issue #53 is closed as completed. This file is now a historical record of that run; there is nothing to resume. Post-launch work is tracked in GitHub issues and PRs (see *Current state*).
+
+Originally the durable checkpoint for the Claude Code run, with a single writer: the Claude Code session recorded below.
 Brief: "Weblog development launch for Claude Code" (19 Nov 2026). Owner: adisakshya.
 
 ## Approved scope (owner answers, 18/19 Nov 2026)
@@ -42,6 +44,7 @@ Brief: "Weblog development launch for Claude Code" (19 Nov 2026). Owner: adisaks
 | 2026-11-18 22:55 | #73 WAITING_FOR_QUOTA | Release PR #73 (redesign/weblog-static -> master). R1 on 2476bb5: 2 P1 (external-link rel, lightbox focus trap) fixed 3175bd6. R2 on 3175bd6: 1 P1 (unpinned actions) fixed aa6307b (all 6 actions SHA-pinned + tests/workflow-pins.test.mjs). Review of aa6307b FAILED, retry answered: Codex usage limit reached (no overage purchased, per brief). No completed clean round on the final head => NOT mergeable. |
 | 2026-11-18 22:17 | #72 MERGED (fdbec00) | R6 clean on d90b4b7 + CI green. Review found 7 P1/P2 across rounds, all fixed; the authoring fixture now runs all release gates (found + fixed a NODE_TEST_CONTEXT false-pass in my own gate). |
 | 2026-11-18 21:25 | #72 IN REVIEW | WEBLOG_DELIVERY.md + authoring-path test (R1: P1 chromium install order + P2 hard-coded feed count, both fixed; R2 running on 0ac6d20). |
+| 2026-11-19 02:20 | #73 MERGED (-> 6f5e1f0) | Release PR `redesign/weblog-static` -> `master` merged; production verified (50/50 reference shots, 23 routes 200, real 404, sitemap/feed). #53 closed 02:34 UTC with child issues #54-#60, #52, #45, #44, #38; #61 closed separately. Summary: https://github.com/adisakshya/weblog/issues/53#issuecomment-6997923699 |
 
 ## Review log
 | PR | Round | Reviewed SHA | Result | Link |
@@ -72,7 +75,14 @@ Brief: "Weblog development launch for Claude Code" (19 Nov 2026). Owner: adisaks
 | #68 | 2 | b7656cc | 1 P1 (tolerance accepts blank page; fixed c75c166) | https://github.com/adisakshya/weblog/pull/68#discussion_r4620715938 |
 | #71 | 1 | b083fc1 | 1 P1 (missing test_feeds.py; fixed 5d9a14e) | https://github.com/adisakshya/weblog/pull/71#discussion_r4620712469 |
 
-## Current state
+## Current state (updated 2026-11-29)
+- Stage: CLOSED. The WAITING_FOR_QUOTA stage below no longer applies: #73 merged on 2026-11-19 and the site is live at https://adisakshya.github.io/weblog/.
+- The integration-branch model ended with the release. Post-launch PRs go straight to `master` from short-lived branches (`followup/*`, `fix/*`, `claude/*`): #77, #81, #88, #90, #91, #93, #95, #98, #100 merged 2026-11-20 to 2026-11-29.
+- Open follow-ups: PR #89 (Node/Bun dev container, #50; based on an old `master`), issue #96 (Featured post), issue #65 (Clarity analytics, deferred).
+- Watchdog `trig_01NLtBbTpigr3a5njPbb4vfT` is no longer found (2026-11-29), so it is treated as removed. Not verified here: whether the 11 hosts added to the Default environment allowlist were removed.
+- Leftover remote branches from the run (`redesign/*`, `reference/lovable-df8c3dd`, `recovery/54-legacy-inventory`) are merged or superseded history. Keep `legacy/jekyll-e812fd4` (rollback ref) and `reference/lovable-df8c3dd` (raw approved export); the rest can be deleted at the owner's discretion.
+
+## Final state of the run (as recorded 2026-11-18, kept for history)
 - Stage: WAITING_FOR_QUOTA (Codex code-review usage limit reached 2026-11-18 22:50 UTC; reset time unknown)
 - Resume mechanism: hourly watchdog (trig_01NLtBbTpigr3a5njPbb4vfT, :17) bound to this session. Each tick while this stage holds: if a turn is running do nothing; otherwise at most once every 3 hours post `@codex review` on PR #73 to test whether quota is back (do NOT buy credits / upgrade; the brief forbids paid overage). Last retry: 2026-11-18 22:50 (limit message).
 - Next action on quota return: get a COMPLETED review of the current head of #73 (it must be the head that gets merged; any new commit needs a fresh review). If clean (no P0/P1/P2) and CI green on that SHA, fix nothing more and merge with expectedHeadSha. If findings: fix, push, re-request. Two completed rounds already exist on earlier heads; the rule needs a clean round on the final head.

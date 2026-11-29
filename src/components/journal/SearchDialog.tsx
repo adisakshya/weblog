@@ -29,7 +29,7 @@ function isEditable(el: EventTarget | null) {
 export function SearchDialog() {
   const [open, setOpen] = useState(false);
   const [q, setQ] = useState("");
-  const [active, setActive] = useState(0);
+  const [picked, setActive] = useState(0);
   const navigate = useNavigate();
   const listRef = useRef<HTMLUListElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -56,6 +56,9 @@ export function SearchDialog() {
         external: h.doc.external === true,
       }))
     : SUGGESTIONS.map((s) => ({ ...s, snippet: "", external: false }));
+
+  // the highlighted result, kept inside the current list: a filter can shorten it before the reset below runs
+  const active = Math.min(picked, Math.max(items.length - 1, 0));
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -91,10 +94,10 @@ export function SearchDialog() {
   const onInputKey = (e: React.KeyboardEvent) => {
     if (e.key === "ArrowDown") {
       e.preventDefault();
-      setActive((a) => Math.min(a + 1, items.length - 1));
+      setActive(Math.min(active + 1, items.length - 1));
     } else if (e.key === "ArrowUp") {
       e.preventDefault();
-      setActive((a) => Math.max(a - 1, 0));
+      setActive(Math.max(active - 1, 0));
     } else if (e.key === "Enter" && items[active]) {
       e.preventDefault();
       go(items[active].url, items[active].external);

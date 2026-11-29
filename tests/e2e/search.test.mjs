@@ -165,6 +165,14 @@ describe("search", () => {
         .getByRole("button", { name: /^Subjects 1$/ })
         .click();
       const input = page.locator('input[role="combobox"]');
+      await page.waitForFunction(
+        () =>
+          document
+            .querySelector('input[role="combobox"]')
+            ?.getAttribute("aria-activedescendant") === "search-opt-0",
+        undefined,
+        { timeout: 5000 },
+      );
       assert.equal(
         await input.getAttribute("aria-activedescendant"),
         "search-opt-0",

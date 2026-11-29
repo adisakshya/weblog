@@ -1,5 +1,5 @@
 import rehosted from "./rehosted-images.json";
-import { books, videos } from "./curated";
+import { books, videos, youtubeEmbed, videoAnchor } from "./curated";
 import featuredData from "../../_data/featured.json";
 // Content loader. Reads the authoritative Markdown in this repository (_posts/, _pages/) at build time.
 // Prose is never edited here. Comment records in _data/comments/ are intentionally not loaded or rendered.
@@ -500,7 +500,7 @@ export const searchIndex: SearchDoc[] = [
     tags: g.tags,
     body: g.posts.map((p) => p.title).join(" "),
   })),
-  // Bookshelf and Worth watching: the curated links go to the other site, in a new tab
+  // Bookshelf: the curated links go to the other site, in a new tab. Worth watching: see below
   ...books.map((b) => ({
     url: b.url,
     title: b.title,
@@ -510,15 +510,27 @@ export const searchIndex: SearchDoc[] = [
     body: b.thoughts ?? "",
     external: true as const,
   })),
-  ...videos.map((v) => ({
-    url: v.url,
-    title: v.title,
-    kind: "Video" as const,
-    summary: v.creator,
-    tags: [],
-    body: v.thoughts ?? "",
-    external: true as const,
-  })),
+  // a YouTube video plays on the home page (Worth watching), so its result goes there; anything else still links out
+  ...videos.map((v) =>
+    youtubeEmbed(v.url)
+      ? {
+          url: `/weblog/#${videoAnchor(v)}`,
+          title: v.title,
+          kind: "Video" as const,
+          summary: v.creator,
+          tags: [],
+          body: v.thoughts ?? "",
+        }
+      : {
+          url: v.url,
+          title: v.title,
+          kind: "Video" as const,
+          summary: v.creator,
+          tags: [],
+          body: v.thoughts ?? "",
+          external: true as const,
+        },
+  ),
 ];
 
 /** Subjects: populated groupings with distinct posts (newest first) and newest publication date, computed from Markdown. */

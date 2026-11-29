@@ -81,7 +81,7 @@ export function SearchDialog() {
   const go = (url: string, external = false) => {
     setOpen(false);
     if (external) {
-      // books and videos are on other sites
+      // books (and any video that cannot play here) are on other sites
       window.open(url, "_blank", "noopener,noreferrer");
       return;
     }
@@ -89,7 +89,8 @@ export function SearchDialog() {
     // the router works relative to its basepath
     const u = new URL(url, "https://weblog.invalid");
     const to = u.pathname.replace(/^\/weblog(?=\/|$)/, "") || "/";
-    navigate({ to, search: Object.fromEntries(u.searchParams) } as never);
+    const hash = u.hash.slice(1) || undefined; // a video result: /weblog/#video-<id>
+    navigate({ to, search: Object.fromEntries(u.searchParams), hash } as never);
   };
   const onInputKey = (e: React.KeyboardEvent) => {
     if (e.key === "ArrowDown") {

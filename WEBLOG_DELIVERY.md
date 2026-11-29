@@ -53,6 +53,15 @@ Put an unfinished post in `_drafts/YYYY-MM-DD-your-title.md` (same front matter 
 - A draft's slug is its file name without the date, so two drafts with the same slug (`2026-11-20-update.md`, `2026-11-23-update.md`) fail the build; rename one.
 - Tags on a draft are plain labels (they do not create tag pages). `tests/drafts.test.mjs` guards all of this.
 
+### Featured post (home page)
+Name one post in `_data/featured.json` (`"post": "introduction-to-api-gateway"`, the file name without the date and `.md`) to show it on the home page next to Latest: Latest stays the large card, and the featured post becomes the first small card with a "Featured" label (it also gets a "Featured" chip on its article page, tag, series, Subjects and Index listings).
+
+- Set `"post": null` to go back to the plain layout. Only one post can be featured, and only a published post (never a draft).
+- If the featured post is also the newest, the large Latest card shows the next-newest post, so no post appears twice.
+- A name that matches no published post fails the build, so a typo never silently hides the section.
+- The pick lives in `_data/` rather than in front matter because the three original posts are protected byte-for-byte (`tests/test_legacy_inventory.py`).
+- The mobile theme screenshots render *Introduction to API Gateway*; while it is featured they carry a small allowance in `docs/redesign/visual-allowlist.json`. Remove it when featuring another post.
+
 Raw HTML in Markdown is sanitized: only `<video>`/`<source>` and Markdown's own output survive; scripts, event handlers, iframes and `javascript:` URLs are removed (`sanitizePostHtml` in `content.ts`). To allow another tag, extend the allowlist there on purpose.
 
 ## 5. Commands

@@ -1,5 +1,6 @@
 import rehosted from "./rehosted-images.json";
 import { books, videos } from "./curated";
+import featuredData from "../../_data/featured.json";
 // Content loader. Reads the authoritative Markdown in this repository (_posts/, _pages/) at build time.
 // Prose is never edited here. Comment records in _data/comments/ are intentionally not loaded or rendered.
 import { Marked, type Tokens } from "marked";
@@ -328,6 +329,34 @@ export function buildPost(path: string, raw: string): Post {
 export const posts: Post[] = Object.entries(postFiles)
   .map(([path, raw]) => buildPost(path, raw))
   .sort((a, b) => b.date.localeCompare(a.date));
+
+/** The owner-picked Featured post (#96), named by slug in `_data/featured.json` (null for none). Only published posts can be
+ *  featured; a slug that matches none fails the build rather than silently showing nothing. */
+export function pickFeatured(list: Post[], slug: string | null | undefined): Post | undefined {
+  if (!slug) return undefined;
+  const hit = list.find((p) => p.slug === slug);
+  if (!hit) throw new Error(`_data/featured.json names "${slug}", which is not a published post`);
+  return hit;
+}
+
+/** Home Posts view: the large Latest lead, the Featured post (first small card) and the remaining small cards.
+ *  No post appears twice; when the featured post is the newest, the lead is the next-newest. */
+export function homeLayout(
+  list: Post[],
+  featured: Post | undefined,
+): { lead: Post | undefined; featured: Post | undefined; rest: Post[] } {
+  const sorted = [...list].sort((a, b) => b.date.localeCompare(a.date));
+  const [lead, ...rest] = sorted.filter((p) => p !== featured);
+  // a site with only the featured post has nothing else to lead with
+  if (!lead) return { lead: featured, featured: undefined, rest: [] };
+  return { lead, featured, rest };
+}
+
+export const featuredPost: Post | undefined = pickFeatured(posts, featuredData.post);
+
+/** True only for the one post shown as Featured. */
+export const isFeatured = (post: Post) =>
+  featuredPost !== undefined && post.url === featuredPost.url;
 
 export const pages: Record<string, Page> = Object.fromEntries(
   Object.entries(pageFiles).map(([path, raw]) => {

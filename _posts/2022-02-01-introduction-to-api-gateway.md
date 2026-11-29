@@ -7,6 +7,7 @@ header:
   teaser: https://raw.githubusercontent.com/adisakshya/weblog/static-assets/introduction-to-api-gateway/meta/teaser.jpg
   image: https://raw.githubusercontent.com/adisakshya/weblog/static-assets/introduction-to-api-gateway/meta/api-gateway-banner.png
 excerpt: Understanding what API Gateways are, how they differ from a reverse proxy & load balancer and their use in a microservices environment
+featured: true
 comments: true
 ---
 

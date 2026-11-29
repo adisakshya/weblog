@@ -1,10 +1,10 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { shareImageMeta } from "@/content/site";
-import { findPost, posts, seriesFor } from "@/content/content";
+import { findPost, isFeatured, posts, seriesFor } from "@/content/content";
 import { postParams } from "@/content/links";
 import { Cover } from "@/components/journal/Cover";
 import { hasArtwork } from "@/components/journal/artwork";
-import { PostMeta } from "@/components/journal/PostMeta";
+import { PostMeta, FeaturedChip } from "@/components/journal/PostMeta";
 import { ArticleBody } from "@/components/journal/ArticleBody";
 import { NotFoundPage } from "@/components/journal/NotFound";
 import { notFoundMeta } from "@/lib/not-found";
@@ -75,6 +75,11 @@ function Article() {
             </Link>
           )}
           {!s && post.tags[0] && <span>#{post.tags[0]}</span>}
+          {isFeatured(post) && (
+            <span className="-my-1 ml-auto normal-case tracking-normal font-normal">
+              <FeaturedChip />
+            </span>
+          )}
         </p>
         <h1 className="mt-2 text-[2em] font-bold leading-[1.15] sm:text-[2.4em]">{post.title}</h1>
         <p className="mt-3 text-[1.05em] j-muted">{post.excerpt}</p>
@@ -85,7 +90,7 @@ function Article() {
           </a>
         </p>
         <div className="mt-1">
-          <PostMeta post={post} allTags />
+          <PostMeta post={post} allTags featured={false} />
         </div>
       </div>
       <div className="mx-auto mt-8 max-w-3xl">

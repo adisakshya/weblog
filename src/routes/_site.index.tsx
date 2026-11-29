@@ -9,6 +9,7 @@ import {
   subjects,
   formatShortDate,
   homeLayout,
+  featuredPost,
   type Post,
 } from "@/content/content";
 import { postParams } from "@/content/links";
@@ -81,7 +82,7 @@ function Home() {
       document.getElementById(`subject-${subject}`)?.scrollIntoView({ block: "start" });
   }, [view, subject]);
   // Latest stays the large lead; an owner-picked Featured post (#96) becomes the first small card, never shown twice
-  const { lead, featured, rest } = homeLayout(posts);
+  const { lead, featured, rest } = homeLayout(posts, featuredPost);
   const cards = featured ? [featured, ...rest] : rest;
   const gw = series.find((s) => s.posts.length > 0);
   if (!lead || !gw) return null;

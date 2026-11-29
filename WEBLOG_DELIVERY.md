@@ -54,11 +54,13 @@ Put an unfinished post in `_drafts/YYYY-MM-DD-your-title.md` (same front matter 
 - Tags on a draft are plain labels (they do not create tag pages). `tests/drafts.test.mjs` guards all of this.
 
 ### Featured post (home page)
-Add `featured: true` to a published post's front matter to show it on the home page next to Latest: Latest stays the large card, and the featured post becomes the first small card with a "Featured" label (it also gets a "Featured" chip on its article page, tag, series, Subjects and Index listings).
+Name one post in `_data/featured.json` (`"post": "introduction-to-api-gateway"`, the file name without the date and `.md`) to show it on the home page next to Latest: Latest stays the large card, and the featured post becomes the first small card with a "Featured" label (it also gets a "Featured" chip on its article page, tag, series, Subjects and Index listings).
 
-- Only one post is featured. If several have `featured: true`, the **newest** wins and the others look like ordinary posts.
+- Set `"post": null` to go back to the plain layout. Only one post can be featured, and only a published post (never a draft).
 - If the featured post is also the newest, the large Latest card shows the next-newest post, so no post appears twice.
-- Remove the line (or set `featured: false`) to go back to the plain layout. Drafts are never featured. Only the literal `true` counts.
+- A name that matches no published post fails the build, so a typo never silently hides the section.
+- The pick lives in `_data/` rather than in front matter because the three original posts are protected byte-for-byte (`tests/test_legacy_inventory.py`).
+- The mobile theme screenshots render *Introduction to API Gateway*; while it is featured they carry a small allowance in `docs/redesign/visual-allowlist.json`. Remove it when featuring another post.
 
 Raw HTML in Markdown is sanitized: only `<video>`/`<source>` and Markdown's own output survive; scripts, event handlers, iframes and `javascript:` URLs are removed (`sanitizePostHtml` in `content.ts`). To allow another tag, extend the allowlist there on purpose.
 

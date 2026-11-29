@@ -52,16 +52,16 @@ describe("search across all content", () => {
   it("finds a subject by one of its articles", () => {
     expect(search(searchIndex, "python memory").some((h) => h.doc.kind === "Subject")).toBe(true);
   });
-  it("finds books by title or author and videos by title or creator, as external links", () => {
+  it("finds books by title or author as external links, and videos by title or creator on this site", () => {
     const book = search(searchIndex, "Kafka").find((h) => h.doc.kind === "Book")!;
     expect(book.doc.external).toBe(true);
     expect(book.doc.url).toMatch(/^https:\/\//);
     const video = search(searchIndex, "Veritasium").find((h) => h.doc.kind === "Video")!;
-    expect(video.doc.external).toBe(true);
+    expect(video.doc.external).toBeUndefined();
+    expect(video.doc.url).toMatch(/^\/weblog\/#video-[\w-]{11}$/);
   });
-  it("only books and videos are external; everything else stays on this site", () => {
-    for (const d of searchIndex)
-      expect(d.external === true).toBe(d.kind === "Book" || d.kind === "Video");
+  it("only books are external; everything else, videos included, stays on this site", () => {
+    for (const d of searchIndex) expect(d.external === true).toBe(d.kind === "Book");
     for (const d of searchIndex.filter((d) => !d.external))
       expect(d.url.startsWith("/weblog/")).toBe(true);
   });

@@ -1,6 +1,6 @@
 import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { books, videos, curatedImage, personalThoughts } from "./curated";
+import { books, videos, curatedImage, personalThoughts, youtubeEmbed } from "./curated";
 
 // the formats curatedImage() accepts; kept in step with scripts/image-format.mjs (used by the release gates)
 function imageKind(b: Buffer): string | null {
@@ -57,5 +57,31 @@ describe("owner-supplied curation", () => {
     expect(personalThoughts({})).toBeUndefined();
     expect(personalThoughts({ thoughts: "  " })).toBeUndefined();
     expect(personalThoughts({ thoughts: " My own reflection " })).toBe("My own reflection");
+  });
+});
+
+describe("youtubeEmbed", () => {
+  it("plays every curated video on this site, from its supplied start time, via youtube-nocookie", () => {
+    expect(videos.slice(0, 3).map((v) => youtubeEmbed(v.url))).toEqual([
+      "https://www.youtube-nocookie.com/embed/KZeIEiBrT_w?autoplay=1&rel=0&start=1448",
+      "https://www.youtube-nocookie.com/embed/fGKNUvivvnc?autoplay=1&rel=0&start=11",
+      "https://www.youtube-nocookie.com/embed/KfODG5REyss?autoplay=1&rel=0",
+    ]);
+    for (const v of videos) expect(youtubeEmbed(v.url)).toBeDefined();
+  });
+  it("understands short links and h/m/s start times", () => {
+    expect(youtubeEmbed("https://youtu.be/KfODG5REyss?t=1h2m3s")).toBe(
+      "https://www.youtube-nocookie.com/embed/KfODG5REyss?autoplay=1&rel=0&start=3723",
+    );
+  });
+  it("leaves anything that is not a YouTube video as a plain link", () => {
+    for (const url of [
+      "https://vimeo.com/123",
+      "https://www.youtube.com/watch?v=<script>",
+      "https://evil.test/watch?v=KfODG5REyss",
+      "javascript:alert(1)",
+      "not a url",
+    ])
+      expect(youtubeEmbed(url)).toBeUndefined();
   });
 });

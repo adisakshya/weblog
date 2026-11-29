@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useLocation } from "@tanstack/react-router";
 import { ExternalLink, Play } from "lucide-react";
 import {
@@ -25,13 +25,14 @@ function VideoCard({ video }: { video: Video }) {
   const embed = youtubeEmbed(video.url);
   const hash = useLocation({ select: (l) => l.hash });
   const [playing, setPlaying] = useState(false);
-  // a search result for this video lands on its anchor: open the player there
+  // a search result (or a shared link) for this video lands on its anchor: bring the card into view and put focus on
+  // its play button, but never load the player without a press (AGENTS.md: nothing from YouTube before play)
+  const playButton = useRef<HTMLButtonElement>(null);
   useEffect(() => {
-    if (embed && hash === videoAnchor(video)) {
-      setPlaying(true);
-      document.getElementById(videoAnchor(video))?.scrollIntoView({ block: "center" });
-    }
-  }, [hash, embed, video]);
+    if (hash !== videoAnchor(video)) return;
+    document.getElementById(videoAnchor(video))?.scrollIntoView({ block: "center" });
+    playButton.current?.focus({ preventScroll: true });
+  }, [hash, video]);
 
   const thumbnail = (
     <div className="j-video-thumbnail">
@@ -69,6 +70,7 @@ function VideoCard({ video }: { video: Video }) {
         </div>
       ) : (
         <button
+          ref={playButton}
           type="button"
           className="plain block w-full cursor-pointer text-left"
           onClick={() => setPlaying(true)}

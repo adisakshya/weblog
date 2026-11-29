@@ -1,8 +1,20 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
 import { useNavigate } from "@tanstack/react-router";
-import { searchIndex } from "@/content/content";
+import { searchIndex, type SearchDoc } from "@/content/content";
 import { search } from "@/content/search";
+
+type Kind = SearchDoc["kind"];
+// the filter buttons, in the order readers look for things; "All" comes first
+const TABS: { kind: Kind; label: string }[] = [
+  { kind: "Article", label: "Articles" },
+  { kind: "Subject", label: "Subjects" },
+  { kind: "Topic", label: "Topics" },
+  { kind: "Series", label: "Series" },
+  { kind: "Book", label: "Books" },
+  { kind: "Video", label: "Videos" },
+  { kind: "Page", label: "Pages" },
+];
 
 const SUGGESTIONS = [
   { url: "/weblog/", title: "All writing", kind: "Page" },
@@ -17,18 +29,36 @@ function isEditable(el: EventTarget | null) {
 export function SearchDialog() {
   const [open, setOpen] = useState(false);
   const [q, setQ] = useState("");
-  const [active, setActive] = useState(0);
+  const [picked, setActive] = useState(0);
   const navigate = useNavigate();
   const listRef = useRef<HTMLUListElement>(null);
-  const hits = useMemo(() => search(searchIndex, q).slice(0, 12), [q]);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const [tab, setTab] = useState<Kind | "All">("All");
+  const all = useMemo(() => search(searchIndex, q), [q]);
+  // how many results each type has for this query: the tabs show these counts
+  const counts = useMemo(() => {
+    const c = new Map<Kind, number>();
+    for (const h of all) c.set(h.doc.kind, (c.get(h.doc.kind) ?? 0) + 1);
+    return c;
+  }, [all]);
+  // a tab with no results for the new query would show an empty list: fall back to All
+  const current = tab !== "All" && !counts.get(tab) ? "All" : tab;
+  const hits = useMemo(
+    () => (current === "All" ? all : all.filter((h) => h.doc.kind === current)).slice(0, 30),
+    [all, current],
+  );
   const items = q.trim()
     ? hits.map((h) => ({
         url: h.doc.url,
         title: h.doc.title,
         kind: h.doc.kind,
         snippet: h.snippet,
+        external: h.doc.external === true,
       }))
-    : SUGGESTIONS.map((s) => ({ ...s, snippet: "" }));
+    : SUGGESTIONS.map((s) => ({ ...s, snippet: "", external: false }));
+
+  // the highlighted result, kept inside the current list: a filter can shorten it before the reset below runs
+  const active = Math.min(picked, Math.max(items.length - 1, 0));
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -40,28 +70,37 @@ export function SearchDialog() {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, []);
-  useEffect(() => setActive(0), [q]);
+  // a new query or a different filter gives a new list: start at its first result again
+  useEffect(() => setActive(0), [q, current]);
   useEffect(() => {
     listRef.current
       ?.querySelector(`[data-index="${active}"]`)
       ?.scrollIntoView({ block: "nearest" });
   }, [active]);
 
-  const go = (url: string) => {
+  const go = (url: string, external = false) => {
     setOpen(false);
-    // search URLs are full public paths (/weblog/...); the router works relative to its basepath
-    navigate({ to: url.replace(/^\/weblog(?=\/|$)/, "") || "/" });
+    if (external) {
+      // books and videos are on other sites
+      window.open(url, "_blank", "noopener,noreferrer");
+      return;
+    }
+    // search URLs are full public paths (/weblog/...), optionally with a query (?view=subjects&subject=systems);
+    // the router works relative to its basepath
+    const u = new URL(url, "https://weblog.invalid");
+    const to = u.pathname.replace(/^\/weblog(?=\/|$)/, "") || "/";
+    navigate({ to, search: Object.fromEntries(u.searchParams) } as never);
   };
   const onInputKey = (e: React.KeyboardEvent) => {
     if (e.key === "ArrowDown") {
       e.preventDefault();
-      setActive((a) => Math.min(a + 1, items.length - 1));
+      setActive(Math.min(active + 1, items.length - 1));
     } else if (e.key === "ArrowUp") {
       e.preventDefault();
-      setActive((a) => Math.max(a - 1, 0));
+      setActive(Math.max(active - 1, 0));
     } else if (e.key === "Enter" && items[active]) {
       e.preventDefault();
-      go(items[active].url);
+      go(items[active].url, items[active].external);
     }
   };
   const activeId = items[active] ? `search-opt-${active}` : undefined;
@@ -71,7 +110,10 @@ export function SearchDialog() {
       open={open}
       onOpenChange={(o) => {
         setOpen(o);
-        if (!o) setQ("");
+        if (!o) {
+          setQ("");
+          setTab("All");
+        }
       }}
     >
       <Dialog.Trigger
@@ -103,8 +145,9 @@ export function SearchDialog() {
         >
           <Dialog.Title className="sr-only">Search the weblog</Dialog.Title>
           <Dialog.Description className="sr-only">
-            Type to search articles, series, topics and pages. Use the arrow keys to move through
-            results, Enter to open, Escape to close.
+            Type to search articles, subjects, topics, series, books, videos and pages. Use the
+            filter buttons to show one type. Use the arrow keys to move through results, Enter to
+            open, Escape to close.
           </Dialog.Description>
           <div className="flex items-center gap-2 border-b j-border p-3">
             <svg
@@ -121,6 +164,7 @@ export function SearchDialog() {
               <path d="m11 11 4 4" />
             </svg>
             <input
+              ref={inputRef}
               autoFocus
               value={q}
               onChange={(e) => setQ(e.target.value)}
@@ -143,6 +187,33 @@ export function SearchDialog() {
               Esc
             </Dialog.Close>
           </div>
+          {q.trim() && all.length > 0 && (
+            <div
+              role="group"
+              aria-label="Filter results by type"
+              className="flex flex-wrap gap-1.5 px-4 pt-3"
+            >
+              {[{ kind: "All" as const, label: "All" }, ...TABS].map((t) => {
+                const n = t.kind === "All" ? all.length : (counts.get(t.kind) ?? 0);
+                return (
+                  <button
+                    key={t.kind}
+                    type="button"
+                    className="j-chip"
+                    aria-pressed={current === t.kind}
+                    disabled={n === 0}
+                    onClick={() => {
+                      setTab(t.kind);
+                      // keep typing, and keep the arrow keys and Enter working on the results
+                      inputRef.current?.focus();
+                    }}
+                  >
+                    {t.label} <span className="tabular-nums">{n}</span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
           <p className="px-4 pt-3 text-xs j-muted" role="status" aria-live="polite">
             {q.trim()
               ? hits.length
@@ -173,7 +244,7 @@ export function SearchDialog() {
                   role="option"
                   aria-selected={i === active}
                   onMouseMove={() => setActive(i)}
-                  onClick={() => go(it.url)}
+                  onClick={() => go(it.url, it.external)}
                   className="cursor-pointer rounded-lg px-3 py-2.5"
                   style={
                     i === active
@@ -187,7 +258,15 @@ export function SearchDialog() {
                 >
                   <div className="flex items-baseline justify-between gap-3">
                     <span className="font-semibold">{it.title}</span>
-                    <span className="text-xs j-muted shrink-0">{it.kind}</span>
+                    <span className="text-xs j-muted shrink-0">
+                      {it.kind}
+                      {it.external && (
+                        <>
+                          <span aria-hidden="true"> ↗</span>
+                          <span className="sr-only"> (opens in a new tab)</span>
+                        </>
+                      )}
+                    </span>
                   </div>
                   {it.snippet && (
                     <p className="text-sm j-muted mt-0.5 line-clamp-2">{it.snippet}</p>

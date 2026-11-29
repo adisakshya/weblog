@@ -1,3 +1,5 @@
+import rehosted from "./rehosted-images.json";
+import { books, videos } from "./curated";
 // Content loader. Reads the authoritative Markdown in this repository (_posts/, _pages/) at build time.
 // Prose is never edited here. Comment records in _data/comments/ are intentionally not loaded or rendered.
 import { Marked, type Tokens } from "marked";
@@ -38,6 +40,8 @@ export type Post = {
   tags: string[];
   series?: string | undefined;
   teaser?: string | undefined;
+  /** Where the article was first published (front matter `original_url`); it is the canonical URL when present. */
+  originalUrl?: string | undefined;
   html: string;
   text: string;
   headings: Heading[];
@@ -60,10 +64,11 @@ type FrontMatter = {
   tags?: string[];
   series?: string | undefined;
   header?: { teaser?: string };
+  original_url?: string;
   [key: string]: unknown;
 };
 
-function splitFrontMatter(raw: string): { data: FrontMatter; body: string } {
+export function splitFrontMatter(raw: string): { data: FrontMatter; body: string } {
   const m = raw.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/);
   if (!m) return { data: {}, body: raw };
   return { data: (YAML.parse(m[1]!) ?? {}) as FrontMatter, body: m[2]! };
@@ -247,7 +252,7 @@ function render(source: string) {
         return `<div class="table-wrap" tabindex="0"><table><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table></div>`;
       },
       image({ href, title, text }: Tokens.Image) {
-        return `<img src="${href}" alt="${escapeHtml(text)}"${title ? ` title="${escapeHtml(title)}"` : ""} loading="lazy" decoding="async" class="zoomable" />`;
+        return `<img src="${rehostedImage(href)}" alt="${escapeHtml(text)}"${title ? ` title="${escapeHtml(title)}"` : ""} loading="lazy" decoding="async" class="zoomable" />`;
       },
       link({ href, title, tokens }: Tokens.Link) {
         const inner = this.parser.parseInline(tokens);
@@ -267,6 +272,18 @@ function render(source: string) {
   return { html, text, headings };
 }
 
+/** An imported post's authored image URL (hackernoon.imgix.net) resolved to the owner's own hosting; anything else is unchanged. */
+export function rehostedImage(url: string): string {
+  try {
+    const u = new URL(url);
+    if (u.hostname === "hackernoon.imgix.net")
+      return (rehosted.images as Record<string, string>)[u.pathname] ?? url;
+  } catch {
+    // a relative or malformed URL is left as authored
+  }
+  return url;
+}
+
 function utcDateParts(d: Date) {
   const p = (n: number) => String(n).padStart(2, "0");
   return [d.getUTCFullYear(), p(d.getUTCMonth() + 1), p(d.getUTCDate())] as const;
@@ -281,28 +298,35 @@ function parseJekyllDate(v: unknown): Date {
   return new Date(s);
 }
 
+/** Builds one Post from a Markdown file path and its raw text. Shared by the published posts and the unlisted drafts preview. */
+export function buildPost(path: string, raw: string): Post {
+  const file = (path.split("/").pop() ?? "").replace(/\.md$/, "");
+  const slug = file.replace(/^\d{4}-\d\d-\d\d-/, "");
+  const { data, body } = splitFrontMatter(raw);
+  const date = parseJekyllDate(data.date ?? file.slice(0, 10));
+  const [y, m, d] = utcDateParts(date); // GitHub Pages builds in UTC
+  const r = render(body);
+  const words = r.text.split(/\s+/).filter(Boolean).length;
+  return {
+    slug,
+    url: `${BASE}/${y}/${m}/${d}/${slug}.html`,
+    title: String(data.title),
+    excerpt: String(data.excerpt ?? ""),
+    date: date.toISOString(),
+    tags: (data.tags ?? []) as string[],
+    series: data.series,
+    teaser: data.header?.teaser ? rehostedImage(data.header.teaser) : undefined,
+    originalUrl:
+      typeof data.original_url === "string" && /^https:\/\//.test(data.original_url)
+        ? data.original_url
+        : undefined,
+    readingTime: Math.max(1, Math.ceil(words / 200)), // Minimal Mistakes words_per_minute: 200
+    ...r,
+  };
+}
+
 export const posts: Post[] = Object.entries(postFiles)
-  .map(([path, raw]) => {
-    const file = (path.split("/").pop() ?? "").replace(/\.md$/, "");
-    const slug = file.replace(/^\d{4}-\d\d-\d\d-/, "");
-    const { data, body } = splitFrontMatter(raw);
-    const date = parseJekyllDate(data.date ?? file.slice(0, 10));
-    const [y, m, d] = utcDateParts(date); // GitHub Pages builds in UTC
-    const r = render(body);
-    const words = r.text.split(/\s+/).filter(Boolean).length;
-    return {
-      slug,
-      url: `${BASE}/${y}/${m}/${d}/${slug}.html`,
-      title: String(data.title),
-      excerpt: String(data.excerpt ?? ""),
-      date: date.toISOString(),
-      tags: (data.tags ?? []) as string[],
-      series: data.series,
-      teaser: data.header?.teaser,
-      readingTime: Math.max(1, Math.ceil(words / 200)), // Minimal Mistakes words_per_minute: 200
-      ...r,
-    } satisfies Post;
-  })
+  .map(([path, raw]) => buildPost(path, raw))
   .sort((a, b) => b.date.localeCompare(a.date));
 
 export const pages: Record<string, Page> = Object.fromEntries(
@@ -359,8 +383,17 @@ export const groupings = [
     description: "Editors, remote coding setups and the workflows around them.",
     tags: ["vscode", "code-server", "github", "ci-cd", "travis"],
   },
+  {
+    label: "Programming",
+    description: "Language features, performance and the habits behind clean code.",
+    tags: ["python", "programming", "optimization"],
+  },
 ]
-  .map((g) => ({ ...g, posts: posts.filter((p) => p.tags.some((t) => g.tags.includes(t))) }))
+  .map((g) => ({
+    ...g,
+    slug: g.label.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
+    posts: posts.filter((p) => p.tags.some((t) => g.tags.includes(t))),
+  }))
   .filter((g) => g.posts.length);
 
 export const findPost = (url: string) => posts.find((p) => p.url === url);
@@ -386,10 +419,12 @@ export const formatShortDate = (iso: string) =>
 export type SearchDoc = {
   url: string;
   title: string;
-  kind: "Article" | "Series" | "Page" | "Topic";
+  kind: "Article" | "Subject" | "Topic" | "Series" | "Book" | "Video" | "Page";
   summary: string;
   tags: string[];
   body: string;
+  /** A link to another site (books and videos): opened in a new tab instead of navigating. */
+  external?: true;
 };
 export const searchIndex: SearchDoc[] = [
   ...posts.map((p) => ({
@@ -416,13 +451,44 @@ export const searchIndex: SearchDoc[] = [
     tags: [],
     body: pages[k]!.text,
   })),
-  ...tags.map((t) => ({
-    url: `${BASE}/tags/${t}/`,
-    title: `#${t}`,
-    kind: "Topic" as const,
-    summary: `Writing tagged ${t}`,
-    tags: [t],
-    body: "",
+  ...tags.map((t) => {
+    const n = posts.filter((p) => p.tags.includes(t)).length;
+    return {
+      url: `${BASE}/tags/${t}/`,
+      title: `#${t}`,
+      kind: "Topic" as const,
+      summary: `${n} article${n === 1 ? "" : "s"} tagged ${t}`,
+      tags: [t],
+      body: "",
+    };
+  }),
+  // Subjects open in the Subjects view with that subject expanded (they have no page of their own)
+  ...groupings.map((g) => ({
+    url: `${BASE}/?view=subjects&subject=${g.slug}`,
+    title: g.label,
+    kind: "Subject" as const,
+    summary: g.description,
+    tags: g.tags,
+    body: g.posts.map((p) => p.title).join(" "),
+  })),
+  // Bookshelf and Worth watching: the curated links go to the other site, in a new tab
+  ...books.map((b) => ({
+    url: b.url,
+    title: b.title,
+    kind: "Book" as const,
+    summary: b.author,
+    tags: [],
+    body: b.thoughts ?? "",
+    external: true as const,
+  })),
+  ...videos.map((v) => ({
+    url: v.url,
+    title: v.title,
+    kind: "Video" as const,
+    summary: v.creator,
+    tags: [],
+    body: v.thoughts ?? "",
+    external: true as const,
   })),
 ];
 

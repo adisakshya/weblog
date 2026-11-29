@@ -67,7 +67,8 @@ export function SearchDialog() {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, []);
-  useEffect(() => setActive(0), [q]);
+  // a new query or a different filter gives a new list: start at its first result again
+  useEffect(() => setActive(0), [q, current]);
   useEffect(() => {
     listRef.current
       ?.querySelector(`[data-index="${active}"]`)

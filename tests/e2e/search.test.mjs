@@ -154,6 +154,27 @@ describe("search", () => {
       await ctx.close();
     });
 
+    it("keep the keyboard working after narrowing: Enter opens the first remaining result", async () => {
+      const { ctx, page } = await openPage(env, "/weblog/");
+      await page.keyboard.press("/");
+      await typed(page, "kong");
+      await page.keyboard.press("ArrowDown");
+      await page.keyboard.press("ArrowDown");
+      // narrow to the one subject: the highlighted position must not point past the end of the shorter list
+      await tabs(page)
+        .getByRole("button", { name: /^Subjects 1$/ })
+        .click();
+      const input = page.locator('input[role="combobox"]');
+      assert.equal(
+        await input.getAttribute("aria-activedescendant"),
+        "search-opt-0",
+        "the first result is highlighted",
+      );
+      await page.keyboard.press("Enter");
+      await page.waitForURL(/\/weblog\/\?view=subjects&subject=systems$/);
+      await ctx.close();
+    });
+
     it("dim a type that has no results", async () => {
       const { ctx, page } = await openPage(env, "/weblog/");
       await page.keyboard.press("/");

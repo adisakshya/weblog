@@ -400,7 +400,7 @@ export const tags: string[] = [
   ...new Set([...posts.flatMap((p) => p.tags), ...tagPages.map((t) => t.tag)]),
 ].sort();
 
-// Proposed editorial groupings (not yet approved; tag URLs unchanged).
+// Editorial groupings for the Subjects view (approved by the owner 2026-11-29; tag URLs unchanged).
 export const groupings = [
   {
     label: "Systems",

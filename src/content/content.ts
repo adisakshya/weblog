@@ -386,15 +386,7 @@ export const groupings = [
   {
     label: "Programming",
     description: "Language features, performance and the habits behind clean code.",
-    tags: [
-      "python",
-      "python-programming",
-      "python-tips",
-      "programming",
-      "programming-tips",
-      "memory-optimisation",
-      "code-optimization",
-    ],
+    tags: ["python", "programming", "optimization"],
   },
 ]
   .map((g) => ({

@@ -2,7 +2,7 @@
 title: "Understanding Python Memory Efficiency: Tuples vs. Lists"
 date: 2024-08-30 12:00:00 +0530
 author: "Adisakshya Chauhan"
-tags: [python, python-programming, memory-optimisation, python-tips, code-optimization, programming-tips, tips-and-tricks, programming]
+tags: [python, programming, tips-and-tricks, optimization]
 header:
   teaser: "https://hackernoon.imgix.net/images/Za3QtTvBFDSxRQKeQkur9mQWXt83-pm43xym.png?auto=format%2Ccompress&w=3840"
   image: "https://hackernoon.imgix.net/images/Za3QtTvBFDSxRQKeQkur9mQWXt83-pm43xym.png?auto=format%2Ccompress&w=3840"

@@ -2,7 +2,7 @@
 title: "How to Send Detailed Slack Notifications from GitHub Actions?"
 date: 2024-08-29 12:00:00 +0530
 author: "Adisakshya Chauhan"
-tags: [github-actions, github, slack, slack-integration, ci-cd, automation, tech-tutorial, continuous-integration]
+tags: [github-actions, github, slack, ci-cd, automation]
 header:
   teaser: "https://hackernoon.imgix.net/images/Za3QtTvBFDSxRQKeQkur9mQWXt83-hu13yrd.png?auto=format%2Ccompress&w=3840"
   image: "https://hackernoon.imgix.net/images/Za3QtTvBFDSxRQKeQkur9mQWXt83-hu13yrd.png?auto=format%2Ccompress&w=3840"

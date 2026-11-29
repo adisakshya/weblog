@@ -38,3 +38,36 @@ describe("search", () => {
     expect(search(searchIndex, "zzqxw")).toHaveLength(0);
   });
 });
+
+describe("search across all content", () => {
+  const kinds = new Set(searchIndex.map((d) => d.kind));
+  it("indexes every type of content", () => {
+    for (const k of ["Article", "Subject", "Topic", "Series", "Book", "Video", "Page"])
+      expect(kinds.has(k as never)).toBe(true);
+  });
+  it("finds a subject by name and sends it to the Subjects view with that subject open", () => {
+    const hit = search(searchIndex, "developer tools").find((h) => h.doc.kind === "Subject")!;
+    expect(hit.doc.url).toBe("/weblog/?view=subjects&subject=developer-tools");
+  });
+  it("finds a subject by one of its articles", () => {
+    expect(search(searchIndex, "python memory").some((h) => h.doc.kind === "Subject")).toBe(true);
+  });
+  it("finds books by title or author and videos by title or creator, as external links", () => {
+    const book = search(searchIndex, "Kafka").find((h) => h.doc.kind === "Book")!;
+    expect(book.doc.external).toBe(true);
+    expect(book.doc.url).toMatch(/^https:\/\//);
+    const video = search(searchIndex, "Veritasium").find((h) => h.doc.kind === "Video")!;
+    expect(video.doc.external).toBe(true);
+  });
+  it("only books and videos are external; everything else stays on this site", () => {
+    for (const d of searchIndex)
+      expect(d.external === true).toBe(d.kind === "Book" || d.kind === "Video");
+    for (const d of searchIndex.filter((d) => !d.external))
+      expect(d.url.startsWith("/weblog/")).toBe(true);
+  });
+  it("has one topic result per tag, with an article count", () => {
+    const topics = searchIndex.filter((d) => d.kind === "Topic");
+    expect(topics.length).toBeGreaterThan(5);
+    expect(topics.find((t) => t.title === "#kong")!.summary).toMatch(/^\d+ articles? tagged kong$/);
+  });
+});

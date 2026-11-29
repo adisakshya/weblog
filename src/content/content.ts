@@ -1,4 +1,5 @@
 import rehosted from "./rehosted-images.json";
+import { books, videos } from "./curated";
 // Content loader. Reads the authoritative Markdown in this repository (_posts/, _pages/) at build time.
 // Prose is never edited here. Comment records in _data/comments/ are intentionally not loaded or rendered.
 import { Marked, type Tokens } from "marked";
@@ -396,7 +397,11 @@ export const groupings = [
     ],
   },
 ]
-  .map((g) => ({ ...g, posts: posts.filter((p) => p.tags.some((t) => g.tags.includes(t))) }))
+  .map((g) => ({
+    ...g,
+    slug: g.label.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
+    posts: posts.filter((p) => p.tags.some((t) => g.tags.includes(t))),
+  }))
   .filter((g) => g.posts.length);
 
 export const findPost = (url: string) => posts.find((p) => p.url === url);
@@ -422,10 +427,12 @@ export const formatShortDate = (iso: string) =>
 export type SearchDoc = {
   url: string;
   title: string;
-  kind: "Article" | "Series" | "Page" | "Topic";
+  kind: "Article" | "Subject" | "Topic" | "Series" | "Book" | "Video" | "Page";
   summary: string;
   tags: string[];
   body: string;
+  /** A link to another site (books and videos): opened in a new tab instead of navigating. */
+  external?: true;
 };
 export const searchIndex: SearchDoc[] = [
   ...posts.map((p) => ({
@@ -452,13 +459,44 @@ export const searchIndex: SearchDoc[] = [
     tags: [],
     body: pages[k]!.text,
   })),
-  ...tags.map((t) => ({
-    url: `${BASE}/tags/${t}/`,
-    title: `#${t}`,
-    kind: "Topic" as const,
-    summary: `Writing tagged ${t}`,
-    tags: [t],
-    body: "",
+  ...tags.map((t) => {
+    const n = posts.filter((p) => p.tags.includes(t)).length;
+    return {
+      url: `${BASE}/tags/${t}/`,
+      title: `#${t}`,
+      kind: "Topic" as const,
+      summary: `${n} article${n === 1 ? "" : "s"} tagged ${t}`,
+      tags: [t],
+      body: "",
+    };
+  }),
+  // Subjects open in the Subjects view with that subject expanded (they have no page of their own)
+  ...groupings.map((g) => ({
+    url: `${BASE}/?view=subjects&subject=${g.slug}`,
+    title: g.label,
+    kind: "Subject" as const,
+    summary: g.description,
+    tags: g.tags,
+    body: g.posts.map((p) => p.title).join(" "),
+  })),
+  // Bookshelf and Worth watching: the curated links go to the other site, in a new tab
+  ...books.map((b) => ({
+    url: b.url,
+    title: b.title,
+    kind: "Book" as const,
+    summary: b.author,
+    tags: [],
+    body: b.thoughts ?? "",
+    external: true as const,
+  })),
+  ...videos.map((v) => ({
+    url: v.url,
+    title: v.title,
+    kind: "Video" as const,
+    summary: v.creator,
+    tags: [],
+    body: v.thoughts ?? "",
+    external: true as const,
   })),
 ];
 

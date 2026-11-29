@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { shareImageMeta } from "@/content/site";
 import { useHydrated } from "@/lib/use-hydrated";
@@ -7,11 +8,21 @@ import { Cover } from "@/components/journal/Cover";
 import { PostMeta } from "@/components/journal/PostMeta";
 import { CuratedSections } from "@/components/journal/CuratedSections";
 
-type Search = { view?: "stories" | "subjects" | "index" };
+type Search = { view?: "stories" | "subjects" | "index"; subject?: string };
 
 export const Route = createFileRoute("/_site/")({
   validateSearch: (s: Record<string, unknown>): Search =>
-    s["view"] === "index" || s["view"] === "subjects" ? { view: s["view"] } : {},
+    s["view"] === "subjects"
+      ? {
+          view: "subjects",
+          // a subject to open, from a search result; only a known name is kept
+          ...(typeof s["subject"] === "string" && /^[a-z0-9-]+$/.test(s["subject"])
+            ? { subject: s["subject"] }
+            : {}),
+        }
+      : s["view"] === "index"
+        ? { view: "index" }
+        : {},
   head: () => ({
     meta: [
       { title: "Adisakshya Chauhan" },
@@ -53,8 +64,14 @@ function PostLink({
 
 function Home() {
   // The prerendered document is always the Posts view; apply ?view= only once hydrated so the first render matches it.
-  const { view: requested = "stories" } = Route.useSearch();
-  const view = useHydrated() ? requested : "stories";
+  const { view: requested = "stories", subject } = Route.useSearch();
+  const hydrated = useHydrated();
+  const view = hydrated ? requested : "stories";
+  // a search result for a subject opens that subject and brings it into view
+  useEffect(() => {
+    if (view === "subjects" && subject)
+      document.getElementById(`subject-${subject}`)?.scrollIntoView({ block: "start" });
+  }, [view, subject]);
   const lead = posts[0];
   const rest = posts.slice(1);
   const gw = series.find((s) => s.posts.length > 0);
@@ -214,8 +231,8 @@ function Home() {
           </h2>
           <ul className="border-t j-border">
             {subjects.map((g) => (
-              <li key={g.label} className="border-b j-border">
-                <details className="group py-5">
+              <li key={g.label} id={`subject-${g.slug}`} className="border-b j-border">
+                <details className="group py-5" open={g.slug === subject}>
                   <summary className="cursor-pointer list-none">
                     <span className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
                       <span className="text-xl font-bold group-open:underline">{g.label}</span>

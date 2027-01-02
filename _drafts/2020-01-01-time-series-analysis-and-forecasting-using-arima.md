@@ -7,6 +7,8 @@ excerpt: "Analysing and forecasting a time series with ARIMA (Auto-Regressive In
 original_url: "https://medium.com/@adisakshya/time-series-b332b7fc6caf"
 original_publication: "Medium"
 original_publication_date: "2020-01-01"
+header:
+  teaser: "https://adisakshya.github.io/weblog/assets/images/arima-teaser.webp"
 ---
 
 ![Header image from the original Medium article](https://cdn-images-1.medium.com/max/1000/1*icTOWrmb1m7xxfRvTVXsYg.jpeg)
